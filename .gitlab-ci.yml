@@ -1,25 +1,21 @@
 stages:
-  - format
-  - review
+  - build
+  - test
 
-format:
-  stage: format
-  image: python:3.11
-  only:
-    - merge_requests
+build:
+  stage: build
+  image: node:20
   script:
-    - chmod +x scripts/format_files.sh
-    - ./scripts/format_files.sh
-  variables:
-    GIT_STRATEGY: fetch
+    - npm install
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+      - node_modules/
 
-review:
-  stage: review
-  image: python:3.11
-  only:
-    - merge_requests
+test:
+  stage: test
+  image: node:20
   script:
-    - pip install -r scripts/requirements.txt
-    - python scripts/review_pr.py
-  variables:
-    GIT_STRATEGY: fetch
+    - npm install
+    - npm test

@@ -1,47 +1,49 @@
-# Smart PR AI – GitLab Merge Request Assistant
+# GitLab Smart PR Agent
 
-**Smart PR AI** is a drop-in GitLab CI/CD component that:
-- Auto-formats only the files changed in a Merge Request (MR)
-- Runs an AI-powered review and posts inline suggestions as MR comments
+A "Smart" Pull Request Agent built with TypeScript and Node.js. It acts as a webhook listener for GitLab Merge Requests, performing asynchronous analysis of code changes using an LLM (Gemini) and posting reviews back to the Merge Request.
 
 ## Features
 
-- Supports Python, JavaScript, TypeScript, Go, Ruby, and more
-- Only scans files changed in the MR (not the whole repo)
-- Modular: easily swap in your own linters/formatters
-- Posts AI suggestions as inline comments using your own LLM
+- **TypeScript & Node.js**: Modern, type-safe backend.
+- **Event-Driven**: Listens for GitLab Webhooks (`Merge Request` events).
+- **REST API Backend**: Express-based server.
+- **Asynchronous Analysis**: Non-blocking processing of reviews using an in-memory queue.
+- **Resilience**: Implements rate limiting and retry logic for API calls.
 
-## Usage
+## Setup
 
-1. **Add to your repo:**
-   - Copy `.gitlab-ci.yml`, `component.yaml`, and `scripts/` to your project root.
+1.  **Install Dependencies**:
+    ```bash
+    npm install
+    ```
 
-2. **Set CI/CD variables:**
-   - `LLM_API_KEY`: Your LLM provider API key (e.g. OpenAI, Anthropic, etc.)
-   - `GITLAB_PAT`: GitLab Personal Access Token with `api` scope
+2.  **Configure Environment**:
+    Create a `.env` file with:
+    ```
+    GITLAB_PAT=your_personal_access_token
+    CI_API_V4_URL=https://gitlab.com/api/v4
+    LLM_API_KEY=your_gemini_api_key
+    PORT=3000
+    ```
 
-3. **Customize formatters (optional):**
-   - Edit `scripts/format_files.sh` to adjust file globs or formatter commands for your stack.
+3.  **Build**:
+    ```bash
+    npm run build
+    ```
 
-4. **Test locally:**
-   - Run `scripts/format_files.sh` to check formatting.
-   - Run `python scripts/review_pr.py` (set env vars as needed).
+4.  **Run**:
+    ```bash
+    npm start
+    ```
 
-## Example `.gitlab-ci.yml`
+## Deployment
 
-See the included `.gitlab-ci.yml` for a ready-to-use pipeline.
+Deploy this service to a server (e.g., AWS EC2, Heroku, DigitalOcean) and configure a Webhook in your GitLab Project settings to point to:
 
-## Security
+`https://your-domain.com/webhook`
 
-- All secrets are passed via environment variables.
-- No secrets are hard-coded.
+Trigger events: `Merge requests events`.
 
-## Troubleshooting
+## CI/CD
 
-- Check pipeline logs for clear error messages.
-- Ensure your PAT has `api` scope and MR pipelines are enabled.
-
----
-
-**Questions?**  
-Open an issue or PR!
+The included `.gitlab-ci.yml` builds and tests the agent.
